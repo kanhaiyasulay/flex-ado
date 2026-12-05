@@ -1,9 +1,10 @@
 <template>
+    <Filtering @selected-status="handleStatusChange"></Filtering>
     <h1 style="padding-bottom: 30px;">Flex Board</h1> 
     <Stats :taskData="taskData"></Stats>
     <p v-if="taskData.length === 0">No tasks available</p>
     <TaskCard
-        v-for="task in taskData"
+        v-for="task in filteredTasks"
         :id="task.id"
         :key="task.id"
         :title="task.title"
@@ -16,10 +17,11 @@
 </template>
 
 <script setup>
-    import {ref} from 'vue';
+    import {computed, ref} from 'vue';
     import TaskCard from './components/TaskCard.vue';
     import Stats from './components/Stats.vue';
     import TaskForm from './components/TaskForm.vue';
+    import Filtering from './components/Filtering.vue';
 
     const taskData = ref([
         {
@@ -47,7 +49,8 @@
             status: "New"
         }
     ]);
-
+    
+    const filteringStatus = ref('All');
     const receiveTask = (task) => {
         const taskId = Math.max(
             0,
@@ -68,4 +71,13 @@
             task.id !== id
         );
     }
+
+    const handleStatusChange = (newStatus) => {
+        filteringStatus.value = newStatus;
+    }
+
+    const filteredTasks = computed (()=> {
+        if(filteringStatus.value === "All") return taskData.value;
+        return taskData.value.filter(task => task.status === filteringStatus.value);
+    })
 </script>
