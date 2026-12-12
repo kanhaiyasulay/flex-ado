@@ -14,6 +14,7 @@
         @task-deleted="deleteTask"
     />
     <TaskForm @task-created="receiveTask"></TaskForm>
+    <SearchTask @search-task="handleSearchBar"></SearchTask>
 </template>
 
 <script setup>
@@ -22,6 +23,7 @@
     import Stats from './components/Stats.vue';
     import TaskForm from './components/TaskForm.vue';
     import Filtering from './components/Filtering.vue';
+    import SearchTask from './components/SearchTask.vue';
 
     const taskData = ref([
         {
@@ -51,6 +53,8 @@
     ]);
     
     const filteringStatus = ref('All');
+    const searchQuery = ref('');
+
     const receiveTask = (task) => {
         const taskId = Math.max(
             0,
@@ -76,8 +80,21 @@
         filteringStatus.value = newStatus;
     }
 
-    const filteredTasks = computed (()=> {
-        if(filteringStatus.value === "All") return taskData.value;
-        return taskData.value.filter(task => task.status === filteringStatus.value);
-    })
+    const filteredTasks = computed(() => {
+        return taskData.value.filter(task => {
+
+            const matchesStatus =
+                filteringStatus.value === 'All' ||
+                task.status === filteringStatus.value;
+
+            const matchesSearch =
+                task.title.toLowerCase().includes(
+                    searchQuery.value.trim().toLowerCase()
+                );
+
+            return matchesStatus && matchesSearch;
+        });
+    });
+
+    const handleSearchBar = (text) => searchQuery.value = text;
 </script>
