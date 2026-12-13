@@ -18,18 +18,20 @@
 </template>
 
 <script setup>
-    import {computed, ref} from 'vue';
+    import { computed, ref, watch } from 'vue';
     import TaskCard from './components/TaskCard.vue';
     import Stats from './components/Stats.vue';
     import TaskForm from './components/TaskForm.vue';
     import Filtering from './components/Filtering.vue';
     import SearchTask from './components/SearchTask.vue';
+    
+    const STORAGE_KEY = 'flex-board-tasks';
 
-    const taskData = ref([
+    const defaultTasks = [
         {
             id: 1,
             title: "Implement Login API",
-            description: "you would need to dig in BE",
+            description: "You would need to dig in BE",
             status: "In Progress"
         },
         {
@@ -41,7 +43,7 @@
         {
             id: 3,
             title: "Fix Navbar Bug",
-            description: "Fix the weired line rendering",
+            description: "Fix the weird line rendering",
             status: "Done"
         },
         {
@@ -50,8 +52,29 @@
             description: "Make sure to handle duplication case",
             status: "New"
         }
-    ]);
-    
+    ];
+
+    const loadTasks = () => {
+        try {
+            const savedTasks = localStorage.getItem(STORAGE_KEY);
+
+            if (savedTasks === null) {
+                return defaultTasks;
+            }
+
+            const parsedTasks = JSON.parse(savedTasks);
+
+            return Array.isArray(parsedTasks)
+                ? parsedTasks
+                : defaultTasks;
+
+        } catch (error) {
+            console.error('Failed to load tasks:', error);
+            return defaultTasks;
+        }
+    };
+
+    const taskData = ref(loadTasks());
     const filteringStatus = ref('All');
     const searchQuery = ref('');
 
@@ -97,4 +120,21 @@
     });
 
     const handleSearchBar = (text) => searchQuery.value = text;
+
+    watch(
+        taskData,
+        (newTasks) => {
+            try {
+                localStorage.setItem(
+                    STORAGE_KEY,
+                    JSON.stringify(newTasks)
+                );
+            } catch (error) {
+                console.error('Failed to save tasks:', error);
+            }
+        },
+        {
+            deep: true
+        }
+    );
 </script>
