@@ -2,7 +2,7 @@
     <Filtering @selected-status="handleStatusChange"></Filtering>
     <h1 style="padding-bottom: 30px;">Flex Board</h1> 
     <Stats :taskData="taskData"></Stats>
-    <p v-if="taskData.length === 0">No tasks available</p>
+    <p v-if="filteredTasks.length === 0">No tasks available</p>
     <TaskCard
         v-for="task in filteredTasks"
         :id="task.id"
@@ -15,6 +15,8 @@
     />
     <TaskForm @task-created="receiveTask"></TaskForm>
     <SearchTask @search-task="handleSearchBar"></SearchTask>
+    <button @click="cleanBoard">Clean Board</button>
+    <button @click="resetBoard">Reset Board</button>
 </template>
 
 <script setup>
@@ -120,6 +122,16 @@
     });
 
     const handleSearchBar = (text) => searchQuery.value = text;
+
+    const cleanBoard = () => {
+        taskData.value = [];
+        filteringStatus.value = 'All';
+        searchQuery.value = '';
+    }
+
+    const resetBoard = () => {
+        filteredTasks.value = defaultTasks.values;
+    }
 
     watch(
         taskData,
