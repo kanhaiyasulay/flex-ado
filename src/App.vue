@@ -1,4 +1,5 @@
 <template>
+    <RouterView />
     <Filtering @selected-status="handleStatusChange"></Filtering>
     <h1 style="padding-bottom: 30px;">Flex Board</h1> 
     <Stats :taskData="taskData"></Stats>
