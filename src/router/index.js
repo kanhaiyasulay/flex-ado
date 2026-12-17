@@ -2,11 +2,13 @@ import { createRouter, createWebHistory } from 'vue-router';
 
 import TaskDetails from '../pages/TaskDetails.vue';
 import NotFound from '../pages/NotFound.vue';
+import Dashboard from '../pages/Dashboard.vue';
 
 const routes = [
     {
         path: '/',
         name: 'dashboard',
+        component: Dashboard
     },
     {
         path: '/tasks/:id',
