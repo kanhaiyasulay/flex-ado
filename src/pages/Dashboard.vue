@@ -3,16 +3,18 @@
     <h1 style="padding-bottom: 30px;">Flex Board</h1> 
     <Stats :taskData="taskData"></Stats>
     <p v-if="filteredTasks.length === 0">No tasks available</p>
-    <TaskCard
-        v-for="task in filteredTasks"
-        :id="task.id"
-        :key="task.id"
-        :title="task.title"
-        :description="task.description"
-        :status="task.status"
-        @task-updated="updateTask"
-        @task-deleted="deleteTask"
-    />
+    <div v-for="task in filteredTasks">
+        <TaskCard
+            :id="task.id"
+            :key="task.id"
+            :title="task.title"
+            :description="task.description"
+            :status="task.status"
+            @task-updated="updateTask"
+            @task-deleted="deleteTask"
+        />
+        <button @click="handleShowDetails(task.id)">Show Details</button>
+    </div>
     <TaskForm @task-created="receiveTask"></TaskForm>
     <SearchTask @search-task="handleSearchBar"></SearchTask>
     <button @click="cleanBoard">Clean Board</button>
@@ -26,6 +28,7 @@
     import SearchTask from '../components/SearchTask.vue';
     import useTask from '../composibels/useTask.js';
     import { useFilter } from '../composibels/useFilter.js';
+    import { useRouter } from 'vue-router';
 
     const {
         receiveTask,
@@ -33,6 +36,17 @@
         updateTask,
         taskData,
     } = useTask();
+
+    const router = useRouter()
+
+    const handleShowDetails = (taskId) => {
+        router.push({
+            name: 'task-details',
+            params: {
+                id: taskId
+            }
+        })
+    }
 
     const {
         handleSearchBar,
