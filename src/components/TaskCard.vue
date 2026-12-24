@@ -8,7 +8,7 @@
                 <input :id="`task-title-${id}`" v-model="draft.title" required type="text">
 
                 <label :for="`task-description-${id}`">Description</label>
-                <textarea :id="`task-description-${id}`" v-model="draft.description" required></textarea>
+                <textarea :id="`task-description-${id}`" v-model="draft.description"></textarea>
 
                 <label :for="`task-status-${id}`">Status</label>
                 <select :id="`task-status-${id}`" v-model="draft.status" required>

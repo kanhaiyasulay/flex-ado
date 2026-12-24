@@ -1,23 +1,29 @@
 <template>
-    <Filtering @selected-status="handleStatusChange"></Filtering>
-    <h1 style="padding-bottom: 30px;">Flex Board</h1> 
-    <Stats :taskData="taskData"></Stats>
-    <p v-if="filteredTasks.length === 0">No tasks available</p>
-    <div v-for="task in filteredTasks">
-        <TaskCard
-            :id="task.id"
-            :key="task.id"
-            :title="task.title"
-            :description="task.description"
-            :status="task.status"
-            @task-updated="updateTask"
-            @task-deleted="deleteTask"
-        />
-        <button @click="handleShowDetails(task.id)">Show Details</button>
-    </div>
-    <TaskForm @task-created="receiveTask"></TaskForm>
-    <SearchTask @search-task="handleSearchBar"></SearchTask>
-    <button @click="cleanBoard">Clean Board</button>
+    <p v-if="isLoading">Loading tasks...</p>
+    <section v-else-if="loadError" role="alert">
+        <p>Could not load tasks: {{ loadError }}</p>
+        <button type="button" @click="loadTasks">Retry</button>
+    </section>
+    <template v-else>
+        <Filtering @selected-status="handleStatusChange"></Filtering>
+        <h1 style="padding-bottom: 30px;">Flex Board</h1>
+        <Stats :taskData="taskData"></Stats>
+        <p v-if="filteredTasks.length === 0">No tasks available</p>
+        <div v-for="task in filteredTasks" :key="task.id">
+            <TaskCard
+                :id="task.id"
+                :title="task.title"
+                :description="task.description"
+                :status="task.status"
+                @task-updated="updateTask"
+                @task-deleted="deleteTask"
+            />
+            <button @click="handleShowDetails(task.id)">Show Details</button>
+        </div>
+        <TaskForm @task-created="receiveTask"></TaskForm>
+        <SearchTask @search-task="handleSearchBar"></SearchTask>
+        <button @click="cleanBoard">Clean Board</button>
+    </template>
 </template>
 
 <script setup>
@@ -35,6 +41,9 @@
         deleteTask,
         updateTask,
         taskData,
+        isLoading,
+        loadError,
+        loadTasks,
     } = useTask();
 
     const router = useRouter()

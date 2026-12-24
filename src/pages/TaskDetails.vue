@@ -1,5 +1,10 @@
 <template>
-    <div v-if="task">
+    <p v-if="isLoading">Loading task...</p>
+    <section v-else-if="loadError" role="alert">
+        <p>Could not load tasks: {{ loadError }}</p>
+        <button type="button" @click="loadTasks">Retry</button>
+    </section>
+    <div v-else-if="task">
         <h1>{{ task.title }}</h1>
         <p>{{ task.description }}</p>
         <p>{{ task.status }}</p>
@@ -13,7 +18,7 @@
     import { useRoute } from 'vue-router';
     import useTask from '../composibels/useTask.js';
 
-    const { taskData } = useTask();
+    const { taskData, isLoading, loadError, loadTasks } = useTask();
 
     const route = useRoute();
 
