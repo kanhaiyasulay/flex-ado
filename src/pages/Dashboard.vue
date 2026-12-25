@@ -36,6 +36,7 @@
     import useTask from '../composibels/useTask.js';
     import { useFilter } from '../composibels/useFilter.js';
     import { useRouter } from 'vue-router';
+    import { onMounted } from 'vue';
 
     const {
         receiveTask,
@@ -48,6 +49,11 @@
         storageError,
         loadTasks,
     } = useTask();
+
+    // here void is not necessary but it is considered a good practice to mention void for the fire-and-forget kind of methods
+    onMounted(() => {
+        void loadTasks();
+    });
 
     const router = useRouter()
 

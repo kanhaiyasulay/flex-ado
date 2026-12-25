@@ -18,9 +18,6 @@ export default function useTask() {
         loadTasks,
     } = taskStore;
 
-    // here void is not necessary but it is considered a good practice to mention void for the fire-and-forget kind of methods
-    void loadTasks();
-
     return {
         receiveTask,
         deleteTask,
