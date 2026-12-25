@@ -5,6 +5,7 @@
         <button type="button" @click="loadTasks">Retry</button>
     </section>
     <template v-else>
+        <p v-if="storageError" role="alert">{{ storageError }}</p>
         <Filtering @selected-status="handleStatusChange"></Filtering>
         <h1 style="padding-bottom: 30px;">Flex Board</h1>
         <Stats :taskData="taskData"></Stats>
@@ -40,9 +41,11 @@
         receiveTask,
         deleteTask,
         updateTask,
+        clearTasks,
         taskData,
         isLoading,
         loadError,
+        storageError,
         loadTasks,
     } = useTask();
 
@@ -66,7 +69,7 @@
     } = useFilter(taskData);
 
     const cleanBoard = () => {
-        taskData.value = [];
+        clearTasks();
         filteringStatus.value = 'All';
         searchQuery.value = '';
     }

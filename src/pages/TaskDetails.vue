@@ -4,13 +4,15 @@
         <p>Could not load tasks: {{ loadError }}</p>
         <button type="button" @click="loadTasks">Retry</button>
     </section>
-    <div v-else-if="task">
-        <h1>{{ task.title }}</h1>
-        <p>{{ task.description }}</p>
-        <p>{{ task.status }}</p>
-    </div>
-
-    <p v-else>Task not found!</p>
+    <template v-else>
+        <p v-if="storageError" role="alert">{{ storageError }}</p>
+        <div v-if="task">
+            <h1>{{ task.title }}</h1>
+            <p>{{ task.description }}</p>
+            <p>{{ task.status }}</p>
+        </div>
+        <p v-else>Task not found!</p>
+    </template>
 </template>
 
 <script setup>
@@ -18,7 +20,7 @@
     import { useRoute } from 'vue-router';
     import useTask from '../composibels/useTask.js';
 
-    const { taskData, isLoading, loadError, loadTasks } = useTask();
+    const { taskData, isLoading, loadError, storageError, loadTasks } = useTask();
 
     const route = useRoute();
 

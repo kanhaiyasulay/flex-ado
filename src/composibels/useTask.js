@@ -1,11 +1,54 @@
 import { ref } from 'vue';
 
+const STORAGE_KEY = 'flex-board';
 const TODOS_API_URL = 'https://dummyjson.com/todos?limit=0';
 const taskData = ref([]);
 const isLoading = ref(false);
 const loadError = ref('');
+const storageError = ref('');
 let hasLoaded = false;
 let loadPromise = null;
+
+const isStoredTask = (task) => (
+    Number.isInteger(task?.id) &&
+    typeof task.title === 'string' &&
+    typeof task.description === 'string' &&
+    ['New', 'In Progress', 'Done'].includes(task.status)
+);
+
+const readStoredTasks = () => {
+    try {
+        const storedTasks = window.localStorage.getItem(STORAGE_KEY);
+        if (storedTasks === null) {
+            return null;
+        }
+
+        const parsedTasks = JSON.parse(storedTasks);
+        if (!Array.isArray(parsedTasks) || !parsedTasks.every(isStoredTask)) {
+            storageError.value = 'Saved tasks were invalid. Loading tasks from the API.';
+            return null;
+        }
+
+        storageError.value = '';
+        return parsedTasks;
+    } catch (error) {
+        storageError.value = error instanceof Error
+            ? `Could not read saved tasks: ${error.message}`
+            : 'Could not read saved tasks.';
+        return null;
+    }
+};
+
+const persistTasks = () => {
+    try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(taskData.value));
+        storageError.value = '';
+    } catch (error) {
+        storageError.value = error instanceof Error
+            ? `Could not save tasks: ${error.message}`
+            : 'Could not save tasks.';
+    }
+};
 
 const mapApiTodo = (todo) => {
     if (
@@ -37,6 +80,13 @@ const loadTasks = () => {
     loadError.value = '';
     loadPromise = (async () => {
         try {
+            const storedTasks = readStoredTasks();
+            if (storedTasks !== null) {
+                taskData.value = storedTasks;
+                hasLoaded = true;
+                return true;
+            }
+
             const response = await fetch(TODOS_API_URL);
             if (!response.ok) {
                 throw new Error(`Failed to load tasks (HTTP ${response.status}).`);
@@ -48,6 +98,7 @@ const loadTasks = () => {
             }
 
             taskData.value = payload.todos.map(mapApiTodo);
+            persistTasks();
             hasLoaded = true;
             return true;
         } catch (error) {
@@ -76,27 +127,37 @@ export default function useTask() {
         ) + 1;
         const newTask = { ...task, id: taskId };
         taskData.value.push(newTask);
+        persistTasks();
     };
 
     const deleteTask = (id) => {
-        return taskData.value = taskData.value.filter(task =>
+        taskData.value = taskData.value.filter(task =>
             task.id !== id
         );
+        persistTasks();
     };
 
     const updateTask = (updatedTask) => {
         taskData.value = taskData.value.map(task =>
             task.id === updatedTask.id ? updatedTask : task
         );
+        persistTasks();
+    };
+
+    const clearTasks = () => {
+        taskData.value = [];
+        persistTasks();
     };
 
     return {
         receiveTask,
         deleteTask,
         updateTask,
+        clearTasks,
         taskData,
         isLoading,
         loadError,
+        storageError,
         loadTasks,
     };
 }
