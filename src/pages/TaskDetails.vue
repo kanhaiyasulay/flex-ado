@@ -16,11 +16,16 @@
 </template>
 
 <script setup>
-    import { computed } from 'vue';
+    import { computed, onMounted } from 'vue';
     import { useRoute } from 'vue-router';
     import useTask from '../composibels/useTask.js';
 
     const { taskData, isLoading, loadError, storageError, loadTasks } = useTask();
+
+    // here void is not necessary but it is considered a good practice to mention void for the fire-and-forget kind of methods
+    onMounted(() => {
+        void loadTasks();
+    });
 
     const route = useRoute();
 
