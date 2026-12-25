@@ -10,6 +10,7 @@
             <h1>{{ task.title }}</h1>
             <p>{{ task.description }}</p>
             <p>{{ task.status }}</p>
+            <p>{{ task.priority }}</p>
         </div>
         <p v-else>Task not found!</p>
     </template>

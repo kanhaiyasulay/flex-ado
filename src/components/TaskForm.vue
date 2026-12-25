@@ -10,6 +10,13 @@
             <option value="In Progress">In Progress</option>
             <option value="Done">Done</option>
         </select>
+        <label style="display: block;" for="taskPriority">Task priority: </label>
+        <select v-model="priority" name="taskPriority" id="priority">
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+            <option value="Critical">Critical</option>
+        </select>
         <br><br>
         <button type="submit" style="display: block;">Submit</button>
     </form>
@@ -20,16 +27,19 @@
     const title = ref("");
     const description = ref("");
     const status = ref("New");
+    const priority = ref("Medium");
 
     const triggerEmit = () => {
         emit('task-created', {
             title: title.value,
             description: description.value,
-            status: status.value
+            status: status.value,
+            priority: priority.value,
         });
         title.value = '';
         description.value = '';
         status.value = 'New';
+        priority.value = 'Medium';
     }
 
 </script>

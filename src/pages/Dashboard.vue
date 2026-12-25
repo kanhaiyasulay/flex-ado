@@ -16,6 +16,7 @@
                 :title="task.title"
                 :description="task.description"
                 :status="task.status"
+                :priority="task.priority"
                 @task-updated="updateTask"
                 @task-deleted="deleteTask"
             />

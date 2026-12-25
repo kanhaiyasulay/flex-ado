@@ -16,6 +16,13 @@
                     <option value="In Progress">In Progress</option>
                     <option value="Done">Done</option>
                 </select>
+                <label :for="`task-priority-${id}`">Priority</label>
+                <select :id="`task-priority-${id}`" v-model="draft.priority" required>
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                    <option value="Critical">Critical</option>
+                </select>
 
                 <button type="submit">Save</button>
                 <button type="button" @click="isEditing = false">Cancel</button>
@@ -26,6 +33,7 @@
             <h2 style="display: inline;">{{ title }}</h2>
             <p>{{ description }}</p>
             <p>{{ status }}</p>
+            <p>{{ priority }}</p>
             <button type="button" @click="editHandler">Edit</button>
             <button type="button" @click="deleteHandler">Delete</button>
         </template>
@@ -33,7 +41,7 @@
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue';
+import { provide, reactive, ref } from 'vue';
 
 const props = defineProps({
     id: {
@@ -52,6 +60,10 @@ const props = defineProps({
         type: String,
         required: true,
     },
+    priority: {
+        type: String,
+        required: true,
+    }
 });
 
 const emit = defineEmits(['task-updated', 'task-deleted']);
@@ -60,6 +72,7 @@ const draft = reactive({
     title: '',
     description: '',
     status: '',
+    priority: '',
 });
 
 const editHandler = () => {
@@ -67,6 +80,7 @@ const editHandler = () => {
         title: props.title,
         description: props.description,
         status: props.status,
+        priority: props.priority
     });
     isEditing.value = true;
 };
@@ -77,6 +91,7 @@ const saveChanges = () => {
         title: draft.title,
         description: draft.description,
         status: draft.status,
+        priority: draft.priority
     });
     isEditing.value = false;
 };

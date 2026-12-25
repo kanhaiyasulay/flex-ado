@@ -18,7 +18,8 @@ export const useTaskStore = defineStore('task', {
             return Number.isInteger(task?.id) &&
                 typeof task.title === 'string' &&
                 typeof task.description === 'string' &&
-                ['New', 'In Progress', 'Done'].includes(task.status);
+                ['New', 'In Progress', 'Done'].includes(task.status) &&
+                ['Low', 'Medium', 'High', 'Critical'].includes(task.priority);
         },
 
         readStoredTasks() {
@@ -69,6 +70,7 @@ export const useTaskStore = defineStore('task', {
                 title: todo.todo,
                 description: '',
                 status: todo.completed ? 'Done' : 'New',
+                priority: 'Medium',
             };
         },
 
