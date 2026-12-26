@@ -29,7 +29,7 @@ The app's task object was already expected to have these properties:
 
 - `TaskForm.vue` emitted newly entered title, description, and status values.
 - `TaskCard.vue` emitted update and delete events. `useTask.js` applied those changes to the shared task array.
-- `useFilter.js` searched titles and matched exact status labels.
+- `useStatusFiltering.js` searches titles and matches exact status labels.
 - `Stats.vue` counted tasks by the same status labels.
 - `TaskDetails.vue` found a task by its `id` from the shared array.
 
@@ -80,7 +80,7 @@ Each API record is mapped into the app's established model before being stored:
 
 Uncompleted does not mean “In Progress”; it only says the API record is not completed. Therefore, the mapping uses `New` rather than guessing that work has started. API-provided records will not initially have the `In Progress` status, but app-created or edited tasks can still use it.
 
-The mapping boundary keeps `TaskCard`, filtering, stats, and routing independent from DummyJSON's field names.
+The mapping boundary keeps `TaskCard`, status filtering, stats, and routing independent from DummyJSON's field names.
 
 ### 3. Handle loading and failures in both routes
 

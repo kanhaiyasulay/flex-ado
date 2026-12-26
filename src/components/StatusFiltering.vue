@@ -24,6 +24,7 @@
     }
 
     const handleStatusChange = () => {
+        isSelecting.value = false;
         emit('selected-status', selectedStatus.value);
     }
 </script>

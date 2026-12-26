@@ -6,7 +6,9 @@
     </section>
     <template v-else>
         <p v-if="storageError" role="alert">{{ storageError }}</p>
-        <Filtering @selected-status="handleStatusChange"></Filtering>
+        <StatusFiltering @selected-status="handleStatusChange"></StatusFiltering>
+        <PriorityFiltering @selected-priority="handlePriorityChange"></PriorityFiltering>
+        <SearchTask @search-task="handleSearchBar"></SearchTask>
         <h1 style="padding-bottom: 30px;">Flex Board</h1>
         <Stats :taskData="taskData"></Stats>
         <p v-if="filteredTasks.length === 0">No tasks available</p>
@@ -23,7 +25,6 @@
             <button @click="handleShowDetails(task.id)">Show Details</button>
         </div>
         <TaskForm @task-created="receiveTask"></TaskForm>
-        <SearchTask @search-task="handleSearchBar"></SearchTask>
         <button @click="cleanBoard">Clean Board</button>
     </template>
 </template>
@@ -32,10 +33,11 @@
     import TaskCard from '../components/TaskCard.vue';
     import Stats from '../components/Stats.vue';
     import TaskForm from '../components/TaskForm.vue';
-    import Filtering from '../components/Filtering.vue';
+    import StatusFiltering from '../components/StatusFiltering.vue';
+    import PriorityFiltering from '@/components/PriorityFiltering.vue';
     import SearchTask from '../components/SearchTask.vue';
     import useTask from '../composibels/useTask.js';
-    import { useFilter } from '../composibels/useFilter.js';
+    import { useFiltering } from '../composibels/useFiltering.js';
     import { useRouter } from 'vue-router';
     import { onMounted } from 'vue';
 
@@ -70,14 +72,17 @@
     const {
         handleSearchBar,
         handleStatusChange,
-        filteringStatus,
+        handlePriorityChange,
+        statusFiltering,
+        priorityFiltering,
         searchQuery,
         filteredTasks
-    } = useFilter(taskData);
+    } = useFiltering(taskData);
 
     const cleanBoard = () => {
         clearTasks();
-        filteringStatus.value = 'All';
+        statusFiltering.value = 'All';
+        priorityFiltering.value = 'All';
         searchQuery.value = '';
     }
 </script>
