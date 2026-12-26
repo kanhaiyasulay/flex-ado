@@ -1,9 +1,46 @@
-import {ref, computed} from 'vue';
+import {ref, computed, watch} from 'vue';
 
 export function useFiltering(taskData) {
     const statusFiltering = ref('All');
+    const FILTER_STORAGE_KEY = 'flex-ado-filters';
     const priorityFiltering = ref('All');
     const searchQuery = ref('');
+
+    const restoreFilters = () => {
+        // 1. Read FILTER_STORAGE_KEY from localStorage.
+        const savedFilters = localStorage.getItem(FILTER_STORAGE_KEY);
+
+        // 2. If nothing exists, keep the default values.
+        if(savedFilters === null) return null;
+
+        // 3. Parse the saved JSON.
+        let parsedFilters = null;
+        try {
+            parsedFilters = JSON.parse(savedFilters);
+
+            // 4. Restore statusFiltering and priorityFiltering.
+            statusFiltering.value = parsedFilters.status
+            priorityFiltering.value = parsedFilters.priority;
+        } catch (error) {
+            console.error('Could not restore filters:', error);
+        }
+
+    };
+    
+    restoreFilters();
+
+    watch(
+        [statusFiltering, priorityFiltering],
+        ([newStatus, newPriority]) => {
+            localStorage.setItem(
+                FILTER_STORAGE_KEY,
+                JSON.stringify({
+                    status: newStatus,
+                    priority: newPriority
+                })
+            );
+        }
+    );
 
     const handleStatusChange = (newStatus) => {
         statusFiltering.value = newStatus;
@@ -12,6 +49,7 @@ export function useFiltering(taskData) {
     const handlePriorityChange = (newPriority) => {
         priorityFiltering.value = newPriority;
     }
+
 
     const handleSearchBar = (text) => searchQuery.value = text;
 
